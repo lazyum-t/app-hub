@@ -1,10 +1,13 @@
 {
-  "version": "20261126-201500",
+  "version": "20261126-202700",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
     "Keisan.github.io",
-    "lazyum"
+    "lazyum",
+    "karenda",
+    "-",
+    "zanndaka"
   ],
   "apps": [
     {
@@ -67,18 +70,6 @@
       "updatedAt": "2026-11-26T10:35:02Z"
     },
     {
-      "id": "zanndaka",
-      "name": "残高計算機",
-      "url": "https://lazyum-t.github.io/zanndaka/",
-      "description": "口座残高や収支の推移をすばやく計算・確認できる残高計算機アプリ",
-      "platform": "github-pages",
-      "repo": "lazyum-t/zanndaka",
-      "icon": "💴",
-      "accent": "#14b8a6",
-      "tags": ["お金", "計算"],
-      "updatedAt": "2026-11-26T10:35:07Z"
-    },
-    {
       "id": "my-quick-clip",
       "name": "My Quick Clip",
       "url": "https://script.google.com/macros/s/AKfycbwQ47I4t-ShC8qUyuUGWrYd6A42UTZ2Hvp7QZJrrSTLuVxCikL67qgrnYxlWGGAQf86ew/exec",
@@ -99,30 +90,6 @@
       "accent": "#ec4899",
       "tags": ["プロジェクト", "支援"],
       "updatedAt": "2026-06-01T00:00:00Z"
-    },
-    {
-      "id": "karenda-vercel",
-      "name": "カレンダー (Vercel)",
-      "url": "https://karenda-three.vercel.app/",
-      "description": "Vercel上に公開されたカレンダーWebアプリ",
-      "platform": "vercel",
-      "repo": "lazyum-t/karenda",
-      "icon": "🗓️",
-      "accent": "#3b82f6",
-      "tags": ["カレンダー"],
-      "updatedAt": "2026-06-13T06:08:56Z"
-    },
-    {
-      "id": "balance-sim-legacy",
-      "name": "残高シミュレーター（旧）",
-      "url": "https://lazyum-t.github.io/-/",
-      "description": "GitHub Pagesで公開されている残高シミュレーター",
-      "platform": "github-pages",
-      "repo": "lazyum-t/-",
-      "icon": "📊",
-      "accent": "#64748b",
-      "tags": ["お金", "シミュレーター"],
-      "updatedAt": "2026-05-02T02:25:45Z"
     }
   ]
 }
