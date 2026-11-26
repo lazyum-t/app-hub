@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1120" />
-  <meta name="app-version" content="20261126-201500" />
+  <meta name="app-version" content="20261126-202700" />
   <title>My Web Apps Hub — ウェブアプリ一覧</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
   (() => {
-    const V = "20261126-201500", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
+    const V = "20261126-202700", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
     try {
       const u = new URL(location.href);
       if (u.searchParams.has("_v")) {
@@ -1170,7 +1170,7 @@
 
     <!-- Footer -->
     <footer class="page-footer">
-      <div id="footer-info">App Hub v20261126-201500 — 自動同期対応</div>
+      <div id="footer-info">App Hub v20261126-202700 — 自動同期対応</div>
       <div class="footer-links">
         <button id="btn-toggle-hidden" class="link-btn" type="button" style="display:none;"></button>
         <button id="btn-check-update" class="link-btn" type="button">最新バージョン確認</button>
@@ -1298,18 +1298,15 @@
     // 初回ロード0ms表示用の組み込みフォールバック（apps.json読み込みで即上書き）
     const FALLBACK_REGISTRY = {
       githubUser: "lazyum-t",
-      ignoreRepos: ["app-hub", "Keisan.github.io", "lazyum"],
+      ignoreRepos: ["app-hub", "Keisan.github.io", "lazyum", "karenda", "-", "zanndaka"],
       apps: [
         { id: "kakeibo", name: "家計簿", url: "https://lazyum-t.github.io/kakeibo/", description: "収支管理・支出履歴（過去20件）・定額クレカ払い・残高シミュレーター対応の家計簿アプリ", platform: "github-pages", repo: "lazyum-t/kakeibo", icon: "📒", accent: "#10b981", tags: ["お金", "家計簿", "管理"], updatedAt: "2026-11-26T10:34:46Z" },
         { id: "silent-iphone-camera", name: "無音カメラ", url: "https://lazyum-t.github.io/silent-iphone-camera/", description: "iPhone純正カメラ風の完全無音シャッターPWAアプリ（超広角/望遠・フィルター・容量節約）", platform: "github-pages", repo: "lazyum-t/silent-iphone-camera", icon: "📷", accent: "#6366f1", tags: ["カメラ", "iPhone", "PWA"], updatedAt: "2026-11-26T10:34:52Z" },
         { id: "shared-ai-calendar", name: "AI共有カレンダー", url: "https://work-share-karenda.web.app/", description: "リアルタイム同期・AES-GCM暗号化・写真からのAI予定自動解析に対応した共有カレンダー", platform: "firebase", icon: "📅", accent: "#0ea5e9", tags: ["カレンダー", "AI", "共有"], updatedAt: "2026-11-26T10:33:06Z" },
         { id: "kyoushu", name: "すきま", url: "https://lazyum-t.github.io/Kyoushu/", description: "ふたりの空き時間をさがす日程調整・教習日程アプリ", platform: "github-pages", repo: "lazyum-t/Kyoushu", icon: "🕒", accent: "#f59e0b", tags: ["日程", "スケジュール"], updatedAt: "2026-11-26T10:34:57Z" },
         { id: "test-track", name: "TestTrack", url: "https://lazyum-t.github.io/test-/", description: "テスト・学習記録を管理するトラッキングWebアプリ", platform: "github-pages", repo: "lazyum-t/test-", icon: "📝", accent: "#8b5cf6", tags: ["学習", "記録"], updatedAt: "2026-11-26T10:35:02Z" },
-        { id: "zanndaka", name: "残高計算機", url: "https://lazyum-t.github.io/zanndaka/", description: "口座残高や収支の推移をすばやく計算・確認できる残高計算機アプリ", platform: "github-pages", repo: "lazyum-t/zanndaka", icon: "💴", accent: "#14b8a6", tags: ["お金", "計算"], updatedAt: "2026-11-26T10:35:07Z" },
         { id: "my-quick-clip", name: "My Quick Clip", url: "https://script.google.com/macros/s/AKfycbwQ47I4t-ShC8qUyuUGWrYd6A42UTZ2Hvp7QZJrrSTLuVxCikL67qgrnYxlWGGAQf86ew/exec", description: "本人Googleアカウント限定のスマホ・PC間メモ／画像／ファイル共有アプリ（最大1GB・50件保持）", platform: "gas", icon: "📎", accent: "#f97316", tags: ["共有", "メモ", "Drive"], updatedAt: "2026-11-24T15:38:56Z" },
-        { id: "anirise", name: "アニリス (Anirise)", url: "https://anirise-b4c36.web.app/", description: "応援したい人・プロジェクトを支援できるWebアプリ", platform: "firebase", icon: "✨", accent: "#ec4899", tags: ["プロジェクト", "支援"], updatedAt: "2026-06-01T00:00:00Z" },
-        { id: "karenda-vercel", name: "カレンダー (Vercel)", url: "https://karenda-three.vercel.app/", description: "Vercel上に公開されたカレンダーWebアプリ", platform: "vercel", repo: "lazyum-t/karenda", icon: "🗓️", accent: "#3b82f6", tags: ["カレンダー"], updatedAt: "2026-06-13T06:08:56Z" },
-        { id: "balance-sim-legacy", name: "残高シミュレーター（旧）", url: "https://lazyum-t.github.io/-/", description: "GitHub Pagesで公開されている残高シミュレーター", platform: "github-pages", repo: "lazyum-t/-", icon: "📊", accent: "#64748b", tags: ["お金", "シミュレーター"], updatedAt: "2026-05-02T02:25:45Z" }
+        { id: "anirise", name: "アニリス (Anirise)", url: "https://anirise-b4c36.web.app/", description: "応援したい人・プロジェクトを支援できるWebアプリ", platform: "firebase", icon: "✨", accent: "#ec4899", tags: ["プロジェクト", "支援"], updatedAt: "2026-06-01T00:00:00Z" }
       ]
     };
 
