@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="app-version" content="20261126-201500" />
+  <title>My Web Apps Hub — ウェブアプリ一覧</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <script>
+  (() => {
+    const V = "20261126-201500", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has("_v")) {
+        u.searchParams.delete("_v");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      }
+    } catch (_) {}
+
+    const dirty = new Set();
+    const elKey = (el) => {
+      if (!el) return null;
+      if (el.id) return "#" + el.id;
+      const dk = el.getAttribute && el.getAttribute("data-key");
+      if (dk) return '[data-key="' + dk + '"]';
+      if (el.name) return el.tagName + '[name="' + el.name + '"]';
+      return null;
+    };
+    const markDirty = (e) => { const k = elKey(e.target); if (k) dirty.add(k); };
+    document.addEventListener("input", markDirty, true);
+    document.addEventListener("change", markDirty, true);
+
+    const captureSnapshot = () => {
+      try {
+        if (typeof window.__APP_BEFORE_UPDATE__ === "function") {
+          try { window.__APP_BEFORE_UPDATE__(); } catch (_) {}
+        }
+        if (document.readyState === "loading") return;
+        const fields = {};
+        dirty.forEach((k) => {
+          const el = k.startsWith("#") ? document.getElementById(k.slice(1)) : document.querySelector(k);
+          if (!el || el.type === "file" || el.type === "password" || el.type === "submit" || el.type === "button") return;
+          if (el.type === "checkbox" || el.type === "radio") fields[k] = { t: "c", v: el.checked };
+          else fields[k] = { t: "v", v: el.value };
+        });
+        if (Object.keys(fields).length > 0 || window.scrollY > 0) {
+          sessionStorage.setItem(SK, JSON.stringify({ at: Date.now(), y: window.scrollY || 0, fields }));
+        }
+      } catch (_) {}
+    };
+
+    const restoreSnapshot = () => {
+      try {
+        const raw = sessionStorage.getItem(SK);
+        if (!raw) return;
+        sessionStorage.removeItem(SK);
+        const snap = JSON.parse(raw);
+        if (!snap || Date.now() - (snap.at || 0) > 30000) return;
+        const apply = () => {
+          try {
+            const f = snap.fields || {};
+            Object.keys(f).forEach((k) => {
+              const el = k.startsWith("#") ? document.getElementById(k.slice(1)) : document.querySelector(k);
+              if (!el) return;
+              const d = f[k];
+              if (d.t === "c") {
+                if (el.checked !== d.v) { el.checked = d.v; el.dispatchEvent(new Event("change", { bubbles: true })); }
+              } else if (typeof d.v === "string" && el.value !== d.v) {
+                el.value = d.v;
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+                el.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+            });
+            if (snap.y > 0) window.scrollTo(0, snap.y);
+          } catch (_) {}
+        };
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(apply, 60), { once: true });
+        else setTimeout(apply, 60);
+      } catch (_) {}
+    };
+    restoreSnapshot();
+
+    let pendingVer = null, reloading = false, lastCheck = 0;
+    const canReload = () => {
+      if (typeof window.__APP_CAN_RELOAD__ === "function") {
+        try { return !!window.__APP_CAN_RELOAD__(); } catch (_) { return true; }
+      }
+      return true;
+    };
+    const applyUpdate = async (nextVer) => {
+      if (reloading) return;
+      if (!canReload()) { pendingVer = nextVer; return; }
+      reloading = true; pendingVer = null;
+      captureSnapshot();
+      try { sessionStorage.setItem(TK, nextVer); sessionStorage.setItem(AK, String(Date.now())); } catch (_) {}
+      try {
+        if ("caches" in window) {
+          const ks = await caches.keys();
+          await Promise.all(ks.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        }
+      } catch (_) {}
+      const u = new URL(location.href);
+      u.searchParams.set("_v", nextVer);
+      location.replace(u.toString());
+    };
+
+    const check = async (force) => {
+      if (reloading) return;
+      const now = Date.now();
+      if (!force && now - lastCheck < 3000) return;
+      lastCheck = now;
+      const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tm = ac ? setTimeout(() => ac.abort(), 4000) : null;
+      try {
+        const r = await fetch("./version.json?t=" + now, { cache: "no-store", signal: ac ? ac.signal : undefined });
+        if (!r.ok) return;
+        const d = await r.json();
+        const nv = d && typeof d.v === "string" ? d.v.trim() : "";
+        if (!nv || nv === V) return;
+        try {
+          if (sessionStorage.getItem(TK) === nv && now - Number(sessionStorage.getItem(AK) || 0) < 30000) return;
+        } catch (_) {}
+        applyUpdate(nv);
+      } catch (_) {}
+      finally { if (tm) clearTimeout(tm); }
+    };
+
+    window.__APP_VERSION__ = V;
+    window.__APP_CHECK_UPDATE__ = () => check(true);
+    window.__APP_NOTIFY_SAFE_TO_RELOAD__ = () => { if (pendingVer) applyUpdate(pendingVer); };
+    check(true);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(false); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) check(true); });
+    setInterval(() => { if (pendingVer && canReload()) applyUpdate(pendingVer); }, 1500);
+
+    // テーマちらつき防止
+    try {
+      const savedTheme = localStorage.getItem("apphub_theme");
+      const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      const theme = savedTheme || (prefersLight ? "light" : "dark");
+      document.documentElement.dataset.theme = theme;
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute("content", theme === "light" ? "#f8fafc" : "#0b1120");
+    } catch (_) {}
+  })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-glow-1: rgba(14, 165, 233, 0.16);
+      --bg-glow-2: rgba(99, 102, 241, 0.14);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #111827;
+      --surface-hover: rgba(30, 41, 59, 0.9);
+      --surface-subtle: rgba(30, 41, 59, 0.55);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.65);
+      --shadow-hover: 0 18px 36px -14px rgba(2, 6, 23, 0.85);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-glow-1: rgba(14, 165, 233, 0.12);
+      --bg-glow-2: rgba(99, 102, 241, 0.1);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-hover: #ffffff;
+      --surface-subtle: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --primary: #0284c7;
+      --primary-strong: #0369a1;
+      --primary-soft: rgba(2, 132, 199, 0.1);
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.12);
+      --shadow-hover: 0 14px 28px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    body {
+      background-image:
+        radial-gradient(600px circle at 10% -5%, var(--bg-glow-1), transparent 65%),
+        radial-gradient(600px circle at 92% 0%, var(--bg-glow-2), transparent 60%);
+      background-attachment: fixed;
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sync-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sync-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .sync-dot.syncing::before {
+      background: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+      animation: pulse 1s infinite;
+    }
+    .sync-dot.offline::before {
+      background: var(--text-faint);
+      box-shadow: none;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-icon { width: 38px; padding: 0; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.6);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Control Panel */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 180px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+      font-size: 0.92rem;
+    }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input::placeholder { color: var(--text-faint); }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .search-clear.visible { display: inline-flex; }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 1 auto;
+    }
+    .sort-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .select {
+      height: 40px;
+      padding: 0 30px 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .pin-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .pin-toggle input { accent-color: var(--primary); cursor: pointer; margin: 0; }
+    .pin-toggle.active {
+      color: var(--text);
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      margin-left: auto;
+    }
+    .view-btn {
+      height: 38px;
+      width: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .chip-count {
+      font-size: 0.7rem;
+      opacity: 0.8;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* Quick Sort Pills (Mobile friendly) */
+    .quick-sort-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sort-pill {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .sort-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* App Grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .app-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .app-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--primary));
+      opacity: 0.85;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+    .app-card.pinned {
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+    .app-card.is-hidden-item {
+      opacity: 0.58;
+      border-style: dashed;
+    }
+
+    .app-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent, #38bdf8) 26%, transparent), color-mix(in srgb, var(--card-accent, #38bdf8) 10%, transparent));
+      border: 1px solid color-mix(in srgb, var(--card-accent, #38bdf8) 38%, transparent);
+    }
+
+    .app-head-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .app-title-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .app-title-link:hover {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .badge-gh { background: rgba(99, 102, 241, 0.16); color: #818cf8; }
+    .badge-fb { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+    .badge-gas { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .badge-vercel { background: rgba(148, 163, 184, 0.2); color: var(--text); }
+    .badge-custom { background: rgba(236, 72, 153, 0.16); color: #ec4899; }
+    .badge-auto { background: rgba(56, 189, 248, 0.18); color: var(--primary); }
+
+    [data-theme="light"] .badge-gh { color: #4f46e5; }
+    [data-theme="light"] .badge-fb { color: #b45309; }
+    [data-theme="light"] .badge-gas { color: #047857; }
+    [data-theme="light"] .badge-custom { color: #be185d; }
+
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      transition: background 0.12s, color 0.12s;
+    }
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .icon-btn.pinned {
+      color: #fbbf24;
+    }
+
+    .app-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .app-url-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .app-url-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .app-url-text:hover { color: var(--primary); }
+    .copy-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .app-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tag:hover { color: var(--primary); background: var(--primary-soft); }
+
+    .app-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .click-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.73rem;
+    }
+    .click-badge.zero {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.14s, transform 0.12s;
+      white-space: nowrap;
+    }
+    .open-btn:hover { background: var(--primary-strong); }
+    .open-btn:active { transform: scale(0.96); }
+
+    /* List View Overrides */
+    .app-grid.list-view .app-card {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      gap: 12px;
+    }
+    .app-grid.list-view .app-card-top {
+      flex: 1 1 260px;
+      align-items: center;
+    }
+    .app-grid.list-view .app-icon {
+      width: 40px;
+      height: 40px;
+      font-size: 1.25rem;
+    }
+    .app-grid.list-view .app-desc {
+      -webkit-line-clamp: 1;
+      flex: 1 1 240px;
+    }
+    .app-grid.list-view .app-url-row,
+    .app-grid.list-view .app-tags { display: none; }
+    .app-grid.list-view .app-footer {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+      margin-left: auto;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+    .empty-state-icon { font-size: 2.3rem; margin-bottom: 8px; }
+
+    /* Footer Bar */
+    .page-footer {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-faint);
+      padding: 12px 4px 0;
+      border-top: 1px solid var(--border);
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text-muted);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .link-btn:hover { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .input, .textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .textarea { min-height: 70px; resize: vertical; }
+    .input:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .modal-footer .spacer { flex: 1; }
+
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .info-box strong { color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-grid { grid-template-columns: 1fr; }
+      .brand-title { font-size: 1.15rem; }
+      .view-switcher { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <img class="brand-logo" src="./icon.svg" alt="App Hub" />
+        <div>
+          <h1 class="brand-title">My Web Apps Hub</h1>
+          <div class="brand-sub">
+            <span id="sync-status" class="sync-dot">最新データを読み込み中...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sync" class="btn" type="button" title="GitHubとレジストリから最新情報を同期">
+          <span id="sync-icon">🔄</span><span>同期</span>
+        </button>
+        <button id="btn-add" class="btn btn-primary" type="button">
+          <span>＋</span><span>アプリ追加</span>
+        </button>
+        <button id="btn-settings" class="btn btn-icon" type="button" title="データ管理・自動登録の仕組み">⚙️</button>
+        <button id="btn-theme" class="btn btn-icon" type="button" title="ライト／ダーク切替">🌓</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats-strip" aria-label="サマリー">
+      <div class="stat-card">
+        <div class="stat-label">登録アプリ数</div>
+        <div id="stat-total" class="stat-value">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">総クリック数</div>
+        <div id="stat-clicks" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">よく使うアプリ</div>
+        <div id="stat-top" class="stat-value">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最新更新アプリ</div>
+        <div id="stat-latest" class="stat-value">-</div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls" aria-label="検索と並べ替え">
+      <div class="controls-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" class="search-input" type="search" placeholder="アプリ名・説明・URL・タグで検索（/キー）" autocomplete="off" />
+          <button id="search-clear" class="search-clear" type="button" aria-label="検索クリア">✕</button>
+        </div>
+
+        <div class="sort-wrap">
+          <label class="sort-label" for="sort-select">並べ替え</label>
+          <select id="sort-select" class="select">
+            <option value="updated_desc">最近更新した順</option>
+            <option value="clicks_desc">クリック数が多い順</option>
+            <option value="last_clicked_desc">最近開いた順</option>
+            <option value="name_asc">名前順（あ〜ん / A-Z）</option>
+            <option value="updated_asc">更新が古い順</option>
+          </select>
+        </div>
+
+        <label id="pin-first-label" class="pin-toggle active">
+          <input id="pin-first-check" type="checkbox" checked />
+          <span>★ ピン優先</span>
+        </label>
+
+        <div class="view-switcher" role="group" aria-label="表示切替">
+          <button id="view-grid" class="view-btn active" type="button" title="カード表示">▦</button>
+          <button id="view-list" class="view-btn" type="button" title="リスト表示">☰</button>
+        </div>
+      </div>
+
+      <div class="quick-sort-row" role="group" aria-label="クイック並べ替え">
+        <button class="sort-pill active" data-sort="updated_desc" type="button">🕒 最近更新</button>
+        <button class="sort-pill" data-sort="clicks_desc" type="button">🔥 クリック数順</button>
+        <button class="sort-pill" data-sort="last_clicked_desc" type="button">⚡ 最近開いた順</button>
+        <button class="sort-pill" data-sort="name_asc" type="button">🔤 名前順</button>
+      </div>
+
+      <div id="filter-chips" class="filter-row" role="group" aria-label="プラットフォーム絞り込み"></div>
+    </section>
+
+    <!-- App List -->
+    <main id="app-grid" class="app-grid" aria-live="polite"></main>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <div id="footer-info">App Hub v20261126-201500 — 自動同期対応</div>
+      <div class="footer-links">
+        <button id="btn-toggle-hidden" class="link-btn" type="button" style="display:none;"></button>
+        <button id="btn-check-update" class="link-btn" type="button">最新バージョン確認</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="edit-modal-title" class="modal-title">アプリを追加</h2>
+        <button id="edit-modal-close" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <form id="edit-form" class="form-grid">
+        <input id="edit-id" type="hidden" />
+        <input id="edit-source" type="hidden" />
+        <div class="field">
+          <label for="edit-name">アプリ名 *</label>
+          <input id="edit-name" class="input" type="text" required placeholder="例: 家計簿アプリ" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="edit-url">公開URL *</label>
+          <input id="edit-url" class="input" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="edit-desc">説明</label>
+          <textarea id="edit-desc" class="textarea" placeholder="アプリの概要やメモ" maxlength="200"></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="edit-icon">アイコン（絵文字）</label>
+            <input id="edit-icon" class="input" type="text" placeholder="🚀" maxlength="4" />
+          </div>
+          <div class="field">
+            <label for="edit-platform">公開先</label>
+            <select id="edit-platform" class="select" style="width:100%;">
+              <option value="github-pages">GitHub Pages</option>
+              <option value="firebase">Firebase</option>
+              <option value="gas">GAS</option>
+              <option value="vercel">Vercel</option>
+              <option value="custom">その他 / 手動</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="edit-tags">タグ（カンマ区切り）</label>
+            <input id="edit-tags" class="input" type="text" placeholder="便利, ツール" />
+          </div>
+          <div class="field">
+            <label for="edit-accent">アクセントカラー</label>
+            <input id="edit-accent" class="input" type="color" value="#38bdf8" style="height:40px;padding:4px;" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-reset-item-clicks" class="btn btn-sm" type="button" style="display:none;">クリック数0に</button>
+          <button id="btn-delete-item" class="btn btn-sm btn-danger" type="button" style="display:none;">削除</button>
+          <div class="spacer"></div>
+          <button id="edit-cancel" class="btn" type="button">キャンセル</button>
+          <button class="btn btn-primary" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">⚙️ 設定・データ管理</h2>
+        <button id="settings-modal-close" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="info-box">
+          <strong>🤖 今後のウェブアプリ自動掲載の仕組み</strong><br />
+          1. <strong>GitHub API 自動検出</strong>：<code>lazyum-t</code> の公開リポジトリに新しい GitHub Pages やホームページURLが増えると、このアプリを開くだけで自動追加され、最終更新日時もリアルタイム反映されます。<br />
+          2. <strong>Antigravity 自動登録ルール</strong>：Firebase / GAS / Vercel / GitHub Pages で新しいウェブアプリを作成・更新すると、レジストリ（<code>apps.json</code>）へ自動登録＆デプロイされます。
+        </div>
+
+        <div class="field">
+          <label>クリック数・ピン留め・手動追加データのバックアップ／移行</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button id="btn-export" class="btn btn-sm" type="button">📤 JSON書き出し</button>
+            <button id="btn-import" class="btn btn-sm" type="button">📥 JSON読み込み</button>
+            <input id="import-file" type="file" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>統計リセット</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button id="btn-reset-all-clicks" class="btn btn-sm btn-danger" type="button">🗑️ 全アプリのクリック数をリセット</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="settings-close-btn" class="btn btn-primary" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    const STORAGE_KEYS = {
+      STATS: "apphub_stats_v1",        // { [id]: { clicks, lastClickedAt, pinned, hidden } }
+      CUSTOM: "apphub_custom_v1",      // Array<AppItem>
+      OVERRIDES: "apphub_overrides_v1",// { [id]: Partial<AppItem> }
+      REGISTRY: "apphub_registry_v1",  // Cached apps.json
+      GH_CACHE: "apphub_gh_cache_v1",  // { fetchedAt, repos }
+      PREFS: "apphub_prefs_v1",        // { sort, platform, pinFirst, view, search, showHidden }
+      THEME: "apphub_theme"
+    };
+
+    const PLATFORM_META = {
+      "github-pages": { label: "GitHub Pages", badgeClass: "badge-gh" },
+      "firebase":     { label: "Firebase",     badgeClass: "badge-fb" },
+      "gas":          { label: "GAS",          badgeClass: "badge-gas" },
+      "vercel":       { label: "Vercel",       badgeClass: "badge-vercel" },
+      "custom":       { label: "手動追加",      badgeClass: "badge-custom" }
+    };
+
+    // 初回ロード0ms表示用の組み込みフォールバック（apps.json読み込みで即上書き）
+    const FALLBACK_REGISTRY = {
+      githubUser: "lazyum-t",
+      ignoreRepos: ["app-hub", "Keisan.github.io", "lazyum"],
+      apps: [
+        { id: "kakeibo", name: "家計簿", url: "https://lazyum-t.github.io/kakeibo/", description: "収支管理・支出履歴（過去20件）・定額クレカ払い・残高シミュレーター対応の家計簿アプリ", platform: "github-pages", repo: "lazyum-t/kakeibo", icon: "📒", accent: "#10b981", tags: ["お金", "家計簿", "管理"], updatedAt: "2026-11-26T10:34:46Z" },
+        { id: "silent-iphone-camera", name: "無音カメラ", url: "https://lazyum-t.github.io/silent-iphone-camera/", description: "iPhone純正カメラ風の完全無音シャッターPWAアプリ（超広角/望遠・フィルター・容量節約）", platform: "github-pages", repo: "lazyum-t/silent-iphone-camera", icon: "📷", accent: "#6366f1", tags: ["カメラ", "iPhone", "PWA"], updatedAt: "2026-11-26T10:34:52Z" },
+        { id: "shared-ai-calendar", name: "AI共有カレンダー", url: "https://work-share-karenda.web.app/", description: "リアルタイム同期・AES-GCM暗号化・写真からのAI予定自動解析に対応した共有カレンダー", platform: "firebase", icon: "📅", accent: "#0ea5e9", tags: ["カレンダー", "AI", "共有"], updatedAt: "2026-11-26T10:33:06Z" },
+        { id: "kyoushu", name: "すきま", url: "https://lazyum-t.github.io/Kyoushu/", description: "ふたりの空き時間をさがす日程調整・教習日程アプリ", platform: "github-pages", repo: "lazyum-t/Kyoushu", icon: "🕒", accent: "#f59e0b", tags: ["日程", "スケジュール"], updatedAt: "2026-11-26T10:34:57Z" },
+        { id: "test-track", name: "TestTrack", url: "https://lazyum-t.github.io/test-/", description: "テスト・学習記録を管理するトラッキングWebアプリ", platform: "github-pages", repo: "lazyum-t/test-", icon: "📝", accent: "#8b5cf6", tags: ["学習", "記録"], updatedAt: "2026-11-26T10:35:02Z" },
+        { id: "zanndaka", name: "残高計算機", url: "https://lazyum-t.github.io/zanndaka/", description: "口座残高や収支の推移をすばやく計算・確認できる残高計算機アプリ", platform: "github-pages", repo: "lazyum-t/zanndaka", icon: "💴", accent: "#14b8a6", tags: ["お金", "計算"], updatedAt: "2026-11-26T10:35:07Z" },
+        { id: "my-quick-clip", name: "My Quick Clip", url: "https://script.google.com/macros/s/AKfycbwQ47I4t-ShC8qUyuUGWrYd6A42UTZ2Hvp7QZJrrSTLuVxCikL67qgrnYxlWGGAQf86ew/exec", description: "本人Googleアカウント限定のスマホ・PC間メモ／画像／ファイル共有アプリ（最大1GB・50件保持）", platform: "gas", icon: "📎", accent: "#f97316", tags: ["共有", "メモ", "Drive"], updatedAt: "2026-11-24T15:38:56Z" },
+        { id: "anirise", name: "アニリス (Anirise)", url: "https://anirise-b4c36.web.app/", description: "応援したい人・プロジェクトを支援できるWebアプリ", platform: "firebase", icon: "✨", accent: "#ec4899", tags: ["プロジェクト", "支援"], updatedAt: "2026-06-01T00:00:00Z" },
+        { id: "karenda-vercel", name: "カレンダー (Vercel)", url: "https://karenda-three.vercel.app/", description: "Vercel上に公開されたカレンダーWebアプリ", platform: "vercel", repo: "lazyum-t/karenda", icon: "🗓️", accent: "#3b82f6", tags: ["カレンダー"], updatedAt: "2026-06-13T06:08:56Z" },
+        { id: "balance-sim-legacy", name: "残高シミュレーター（旧）", url: "https://lazyum-t.github.io/-/", description: "GitHub Pagesで公開されている残高シミュレーター", platform: "github-pages", repo: "lazyum-t/-", icon: "📊", accent: "#64748b", tags: ["お金", "シミュレーター"], updatedAt: "2026-05-02T02:25:45Z" }
+      ]
+    };
+
+    const readJson = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) { return fallback; }
+    };
+    const writeJson = (key, val) => {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    };
+
+    const state = {
+      registry: readJson(STORAGE_KEYS.REGISTRY, FALLBACK_REGISTRY),
+      ghRepos: readJson(STORAGE_KEYS.GH_CACHE, { fetchedAt: 0, repos: [] }),
+      stats: readJson(STORAGE_KEYS.STATS, {}),
+      customApps: readJson(STORAGE_KEYS.CUSTOM, []),
+      overrides: readJson(STORAGE_KEYS.OVERRIDES, {}),
+      prefs: Object.assign(
+        { sort: "updated_desc", platform: "all", pinFirst: true, view: "grid", search: "", showHidden: false },
+        readJson(STORAGE_KEYS.PREFS, {})
+      ),
+      isSyncing: false,
+      modalOpen: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const normalizeUrl = (url) => {
+      try {
+        const u = new URL(url.trim());
+        const path = u.pathname.replace(/\/+$/, "") || "/";
+        return (u.origin + path + u.search).toLowerCase();
+      } catch (_) {
+        return String(url || "").trim().replace(/\/+$/, "").toLowerCase();
+      }
+    };
+
+    const escapeHtml = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const safeHref = (url) => {
+      try {
+        const u = new URL(url);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "#";
+      } catch (_) { return "#"; }
+    };
+
+    const formatRelativeTime = (iso) => {
+      if (!iso) return "不明";
+      const t = Date.parse(iso);
+      if (Number.isNaN(t)) return "不明";
+      const diffSec = Math.floor((Date.now() - t) / 1000);
+      if (diffSec < 60) return "たった今";
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}分前`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}時間前`;
+      const days = Math.floor(diffSec / 86400);
+      if (days < 30) return `${days}日前`;
+      const d = new Date(t);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const formatDateFull = (iso) => {
+      if (!iso) return "";
+      const t = Date.parse(iso);
+      if (Number.isNaN(t)) return "";
+      const d = new Date(t);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    };
+
+    let toastTimer = null;
+    const showToast = (msg) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    };
+
+    const savePrefs = () => writeJson(STORAGE_KEYS.PREFS, state.prefs);
+    const saveStats = () => writeJson(STORAGE_KEYS.STATS, state.stats);
+
+    // アプリ一覧を「apps.json + GitHub API自動検出 + 手動追加 + ローカル編集」で統合
+    const buildMergedApps = () => {
+      const reg = state.registry || FALLBACK_REGISTRY;
+      const ghUser = (reg.githubUser || "lazyum-t").toLowerCase();
+      const ignoreSet = new Set((reg.ignoreRepos || ["app-hub"]).map((r) => r.toLowerCase()));
+
+      const items = [];
+      const byRepo = new Map();
+      const byUrl = new Map();
+
+      const addItem = (raw, source) => {
+        const item = Object.assign({
+          id: raw.id,
+          name: raw.name || "名称未設定",
+          url: raw.url || "",
+          description: raw.description || "",
+          platform: raw.platform || "custom",
+          repo: raw.repo || "",
+          icon: raw.icon || "🌐",
+          accent: raw.accent || "#38bdf8",
+          tags: Array.isArray(raw.tags) ? raw.tags : [],
+          updatedAt: raw.updatedAt || "",
+          source,
+          autoDiscovered: source === "github-auto"
+        });
+        items.push(item);
+        if (item.repo) byRepo.set(item.repo.toLowerCase(), item);
+        if (item.url) byUrl.set(normalizeUrl(item.url), item);
+      };
+
+      (reg.apps || []).forEach((a) => addItem(a, "registry"));
+
+      // GitHub API からの自動検出＆最新 pushed_at 反映
+      const ghRepos = (state.ghRepos && Array.isArray(state.ghRepos.repos)) ? state.ghRepos.repos : [];
+      ghRepos.forEach((repo) => {
+        if (!repo || !repo.name || repo.private) return;
+        const nameLower = repo.name.toLowerCase();
+        if (ignoreSet.has(nameLower)) return;
+
+        const fullName = `${ghUser}/${nameLower}`;
+        let url = "";
+        let platform = "github-pages";
+
+        if (repo.homepage && /^https?:\/\//i.test(repo.homepage.trim())) {
+          url = repo.homepage.trim();
+          if (/vercel\.app/i.test(url)) platform = "vercel";
+          else if (/web\.app|firebaseapp\.com/i.test(url)) platform = "firebase";
+          else if (/script\.google\.com/i.test(url)) platform = "gas";
+          else if (!/github\.io/i.test(url)) platform = "custom";
+        } else if (repo.has_pages) {
+          url = `https://${reg.githubUser || "lazyum-t"}.github.io/${repo.name}/`;
+          platform = "github-pages";
+        } else {
+          return;
+        }
+
+        const existing = byRepo.get(fullName) || byUrl.get(normalizeUrl(url));
+        if (existing) {
+          // GitHub側の pushed_at が新しければ自動更新
+          const ghTime = Date.parse(repo.pushed_at || "");
+          const exTime = Date.parse(existing.updatedAt || "");
+          if (!Number.isNaN(ghTime) && (Number.isNaN(exTime) || ghTime > exTime)) {
+            existing.updatedAt = repo.pushed_at;
+          }
+          if (!existing.description && repo.description) {
+            existing.description = repo.description;
+          }
+        } else {
+          addItem({
+            id: `gh-${nameLower}`,
+            name: repo.name,
+            url,
+            description: repo.description || `${repo.name}（GitHubから自動検出）`,
+            platform,
+            repo: `${reg.githubUser || "lazyum-t"}/${repo.name}`,
+            icon: "🚀",
+            accent: "#38bdf8",
+            tags: ["自動検出"],
+            updatedAt: repo.pushed_at || repo.updated_at || new Date().toISOString()
+          }, "github-auto");
+        }
+      });
+
+      // ユーザー手動追加アプリ
+      (state.customApps || []).forEach((a) => {
+        if (!a || !a.id) return;
+        addItem(a, "custom");
+      });
+
+      // ローカル上書き・統計を付与
+      return items.map((item) => {
+        const ov = state.overrides[item.id] || {};
+        const merged = Object.assign({}, item, ov);
+        const st = state.stats[item.id] || {};
+        merged.clicks = Number(st.clicks || 0);
+        merged.lastClickedAt = st.lastClickedAt || "";
+        merged.pinned = Boolean(st.pinned);
+        merged.hidden = Boolean(st.hidden);
+        return merged;
+      });
+    };
+
+    const sortApps = (list) => {
+      const mode = state.prefs.sort || "updated_desc";
+      const pinFirst = state.prefs.pinFirst !== false;
+
+      const timeOf = (iso) => {
+        const t = Date.parse(iso || "");
+        return Number.isNaN(t) ? 0 : t;
+      };
+
+      return [...list].sort((a, b) => {
+        if (pinFirst && a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+
+        if (mode === "clicks_desc") {
+          if (b.clicks !== a.clicks) return b.clicks - a.clicks;
+          const lc = timeOf(b.lastClickedAt) - timeOf(a.lastClickedAt);
+          if (lc !== 0) return lc;
+          return timeOf(b.updatedAt) - timeOf(a.updatedAt);
+        }
+        if (mode === "last_clicked_desc") {
+          const lc = timeOf(b.lastClickedAt) - timeOf(a.lastClickedAt);
+          if (lc !== 0) return lc;
+          if (b.clicks !== a.clicks) return b.clicks - a.clicks;
+          return timeOf(b.updatedAt) - timeOf(a.updatedAt);
+        }
+        if (mode === "name_asc") {
+          return a.name.localeCompare(b.name, "ja");
+        }
+        if (mode === "updated_asc") {
+          return timeOf(a.updatedAt) - timeOf(b.updatedAt);
+        }
+        // updated_desc (default)
+        const diff = timeOf(b.updatedAt) - timeOf(a.updatedAt);
+        if (diff !== 0) return diff;
+        return b.clicks - a.clicks;
+      });
+    };
+
+    const recordClick = (id) => {
+      const prev = state.stats[id] || {};
+      state.stats[id] = {
+        clicks: Number(prev.clicks || 0) + 1,
+        lastClickedAt: new Date().toISOString(),
+        pinned: Boolean(prev.pinned),
+        hidden: Boolean(prev.hidden)
+      };
+      saveStats();
+      render();
+    };
+
+    const togglePin = (id) => {
+      const prev = state.stats[id] || {};
+      const next = !prev.pinned;
+      state.stats[id] = Object.assign({ clicks: 0, lastClickedAt: "", hidden: false }, prev, { pinned: next });
+      saveStats();
+      showToast(next ? "★ ピン留めしました" : "ピン留めを解除しました");
+      render();
+    };
+
+    const toggleHide = (id) => {
+      const prev = state.stats[id] || {};
+      const next = !prev.hidden;
+      state.stats[id] = Object.assign({ clicks: 0, lastClickedAt: "", pinned: false }, prev, { hidden: next });
+      saveStats();
+      showToast(next ? "アプリを非表示にしました（下部から復元可）" : "アプリを再表示しました");
+      render();
+    };
+
+    const updateSyncBadge = (text, cls) => {
+      const el = $("sync-status");
+      el.textContent = text;
+      el.className = "sync-dot" + (cls ? " " + cls : "");
+    };
+
+    const renderStats = (allVisible) => {
+      $("stat-total").textContent = `${allVisible.length} 件`;
+      const totalClicks = allVisible.reduce((sum, a) => sum + a.clicks, 0);
+      $("stat-clicks").textContent = `${totalClicks.toLocaleString()} 回`;
+
+      const topClicked = [...allVisible].filter((a) => a.clicks > 0).sort((a, b) => b.clicks - a.clicks)[0];
+      $("stat-top").textContent = topClicked ? `${topClicked.icon} ${topClicked.name}` : "まだなし";
+
+      const latest = [...allVisible].sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0))[0];
+      $("stat-latest").textContent = latest ? `${latest.icon} ${latest.name}` : "-";
+    };
+
+    const renderFilters = (allVisible) => {
+      const counts = { all: allVisible.length };
+      allVisible.forEach((a) => {
+        const key = a.source === "custom" ? "custom" : (a.platform || "custom");
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      const order = [
+        { key: "all", label: "すべて" },
+        { key: "github-pages", label: "GitHub Pages" },
+        { key: "firebase", label: "Firebase" },
+        { key: "gas", label: "GAS" },
+        { key: "vercel", label: "Vercel" },
+        { key: "custom", label: "手動追加" }
+      ];
+
+      const container = $("filter-chips");
+      container.innerHTML = order
+        .filter((o) => o.key === "all" || (counts[o.key] || 0) > 0)
+        .map((o) => {
+          const active = state.prefs.platform === o.key ? " active" : "";
+          return `<button class="chip${active}" data-platform="${o.key}" type="button">${o.label}<span class="chip-count">${counts[o.key] || 0}</span></button>`;
+        })
+        .join("");
+    };
+
+    const render = () => {
+      const allApps = buildMergedApps();
+      const hiddenCount = allApps.filter((a) => a.hidden).length;
+      const visibleBase = state.prefs.showHidden ? allApps : allApps.filter((a) => !a.hidden);
+
+      renderStats(allApps.filter((a) => !a.hidden));
+      renderFilters(visibleBase);
+
+      // 非表示トグルボタン
+      const hiddenBtn = $("btn-toggle-hidden");
+      if (hiddenCount > 0) {
+        hiddenBtn.style.display = "inline";
+        hiddenBtn.textContent = state.prefs.showHidden
+          ? `非表示アプリを隠す（${hiddenCount}件）`
+          : `非表示アプリを表示（${hiddenCount}件）`;
+      } else {
+        hiddenBtn.style.display = "none";
+      }
+
+      // 絞り込み
+      const q = (state.prefs.search || "").trim().toLowerCase();
+      const pf = state.prefs.platform || "all";
+
+      const filtered = visibleBase.filter((a) => {
+        if (pf !== "all") {
+          const appPf = a.source === "custom" ? "custom" : (a.platform || "custom");
+          if (appPf !== pf) return false;
+        }
+        if (q) {
+          const hay = [a.name, a.description, a.url, a.platform, ...(a.tags || [])].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sorted = sortApps(filtered);
+
+      // UI コントロール同期
+      $("sort-select").value = state.prefs.sort;
+      $("pin-first-check").checked = state.prefs.pinFirst !== false;
+      $("pin-first-label").classList.toggle("active", state.prefs.pinFirst !== false);
+      $("search-clear").classList.toggle("visible", q.length > 0);
+
+      document.querySelectorAll(".sort-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sort === state.prefs.sort);
+      });
+
+      const isList = state.prefs.view === "list";
+      const grid = $("app-grid");
+      grid.classList.toggle("list-view", isList);
+      $("view-grid").classList.toggle("active", !isList);
+      $("view-list").classList.toggle("active", isList);
+
+      if (sorted.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state-icon">🔎</div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">条件に一致するアプリがありません</div>
+            <div style="font-size:0.83rem;">検索キーワードや絞り込みを変更するか、「＋ アプリ追加」から登録してください。</div>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = sorted.map((app) => {
+        const pm = PLATFORM_META[app.platform] || PLATFORM_META.custom;
+        const href = safeHref(app.url);
+        const relTime = formatRelativeTime(app.updatedAt);
+        const fullTime = formatDateFull(app.updatedAt);
+        const lastClickText = app.lastClickedAt ? `最終利用: ${formatRelativeTime(app.lastClickedAt)}` : "";
+        const tagsHtml = (app.tags || []).length
+          ? `<div class="app-tags">${app.tags.map((t) => `<span class="tag" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join("")}</div>`
+          : "";
+
+        return `
+          <article class="app-card${app.pinned ? " pinned" : ""}${app.hidden ? " is-hidden-item" : ""}" style="--card-accent:${escapeHtml(app.accent || "#38bdf8")}" data-id="${escapeHtml(app.id)}">
+            <div class="app-card-top">
+              <div class="app-icon" aria-hidden="true">${escapeHtml(app.icon || "🌐")}</div>
+              <div class="app-head-main">
+                <div class="app-title-row">
+                  <a class="app-title-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}">${escapeHtml(app.name)}</a>
+                  <span class="badge ${pm.badgeClass}">${escapeHtml(pm.label)}</span>
+                  ${app.autoDiscovered ? `<span class="badge badge-auto">✨ 自動検出</span>` : ""}
+                </div>
+              </div>
+              <div class="card-tools">
+                <button class="icon-btn${app.pinned ? " pinned" : ""}" type="button" data-action="pin" data-id="${escapeHtml(app.id)}" title="${app.pinned ? "ピン留め解除" : "ピン留め"}">${app.pinned ? "★" : "☆"}</button>
+                <button class="icon-btn" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="編集">✎</button>
+                <button class="icon-btn" type="button" data-action="hide" data-id="${escapeHtml(app.id)}" title="${app.hidden ? "再表示" : "非表示"}">${app.hidden ? "👁️" : "🙈"}</button>
+              </div>
+            </div>
+
+            <p class="app-desc">${escapeHtml(app.description || "説明なし")}</p>
+
+            <div class="app-url-row">
+              <a class="app-url-text" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}" title="${escapeHtml(href)}">${escapeHtml(app.url)}</a>
+              <button class="copy-btn" type="button" data-action="copy" data-url="${escapeHtml(app.url)}">コピー</button>
+            </div>
+
+            ${tagsHtml}
+
+            <div class="app-footer">
+              <div class="app-meta">
+                <span class="meta-item" title="最終更新: ${escapeHtml(fullTime || "不明")}">🕒 ${escapeHtml(relTime)}</span>
+                <span class="click-badge${app.clicks === 0 ? " zero" : ""}" title="${escapeHtml(lastClickText || "未クリック")}">👆 ${app.clicks}回</span>
+              </div>
+              <a class="open-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}">開く ↗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    // apps.json ＋ GitHub API から自動同期
+    const syncAll = async (forceGithub = false) => {
+      if (state.isSyncing) return;
+      state.isSyncing = true;
+      updateSyncBadge("最新一覧を同期中...", "syncing");
+
+      const now = Date.now();
+      let regOk = false;
+      let ghOk = false;
+
+      // 1. apps.json (常に no-store で最新取得)
+      try {
+        const res = await fetch(`./apps.json?t=${now}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.apps)) {
+            state.registry = data;
+            writeJson(STORAGE_KEYS.REGISTRY, data);
+            regOk = true;
+          }
+        }
+      } catch (_) {}
+
+      // 2. GitHub Public API 自動発見（5分キャッシュ、手動押下時は即時取得）
+      const ghUser = (state.registry && state.registry.githubUser) || "lazyum-t";
+      const cacheAge = now - Number((state.ghRepos && state.ghRepos.fetchedAt) || 0);
+      const shouldFetchGh = forceGithub || cacheAge > 5 * 60 * 1000;
+
+      if (shouldFetchGh && ghUser) {
+        const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tm = ac ? setTimeout(() => ac.abort(), 6000) : null;
+        try {
+          const r = await fetch(`https://api.github.com/users/${encodeURIComponent(ghUser)}/repos?per_page=100&sort=pushed`, {
+            headers: { Accept: "application/vnd.github+json" },
+            cache: "no-store",
+            signal: ac ? ac.signal : undefined
+          });
+          if (r.ok) {
+            const repos = await r.json();
+            if (Array.isArray(repos)) {
+              const slim = repos.map((x) => ({
+                name: x.name,
+                description: x.description || "",
+                has_pages: Boolean(x.has_pages),
+                homepage: x.homepage || "",
+                pushed_at: x.pushed_at || "",
+                updated_at: x.updated_at || "",
+                private: Boolean(x.private)
+              }));
+              state.ghRepos = { fetchedAt: Date.now(), repos: slim };
+              writeJson(STORAGE_KEYS.GH_CACHE, state.ghRepos);
+              ghOk = true;
+            }
+          }
+        } catch (_) {}
+        finally { if (tm) clearTimeout(tm); }
+      } else {
+        ghOk = true;
+      }
+
+      state.isSyncing = false;
+      render();
+
+      const syncedAt = state.ghRepos && state.ghRepos.fetchedAt
+        ? formatDateFull(new Date(state.ghRepos.fetchedAt).toISOString()).slice(11)
+        : formatDateFull(new Date().toISOString()).slice(11);
+
+      if (regOk || ghOk) {
+        updateSyncBadge(`自動同期済み (${syncedAt})`, "");
+        if (forceGithub) showToast("最新のアプリ一覧と更新日時を同期しました");
+      } else {
+        updateSyncBadge("オフラインキャッシュで表示中", "offline");
+        if (forceGithub) showToast("同期に失敗しました（オフラインまたはAPI制限）");
+      }
+    };
+
+    // モーダル制御
+    const openEditModal = (app = null) => {
+      state.modalOpen = true;
+      const isEdit = Boolean(app);
+      $("edit-modal-title").textContent = isEdit ? "アプリ情報を編集" : "アプリを追加";
+      $("edit-id").value = isEdit ? app.id : "";
+      $("edit-source").value = isEdit ? app.source : "custom";
+      $("edit-name").value = isEdit ? app.name : "";
+      $("edit-url").value = isEdit ? app.url : "";
+      $("edit-desc").value = isEdit ? app.description : "";
+      $("edit-icon").value = isEdit ? (app.icon || "🚀") : "🚀";
+      $("edit-platform").value = isEdit ? (app.platform || "custom") : "custom";
+      $("edit-tags").value = isEdit ? (app.tags || []).join(", ") : "";
+      $("edit-accent").value = isEdit && /^#[0-9a-fA-F]{6}$/.test(app.accent || "") ? app.accent : "#38bdf8";
+
+      $("btn-delete-item").style.display = (isEdit && app.source === "custom") ? "inline-flex" : "none";
+      $("btn-reset-item-clicks").style.display = (isEdit && app.clicks > 0) ? "inline-flex" : "none";
+
+      $("edit-modal").classList.add("open");
+      setTimeout(() => $("edit-name").focus(), 40);
+    };
+
+    const closeEditModal = () => {
+      $("edit-modal").classList.remove("open");
+      state.modalOpen = false;
+      if (typeof window.__APP_NOTIFY_SAFE_TO_RELOAD__ === "function") {
+        window.__APP_NOTIFY_SAFE_TO_RELOAD__();
+      }
+    };
+
+    const openSettingsModal = () => {
+      state.modalOpen = true;
+      $("settings-modal").classList.add("open");
+    };
+
+    const closeSettingsModal = () => {
+      $("settings-modal").classList.remove("open");
+      state.modalOpen = false;
+      if (typeof window.__APP_NOTIFY_SAFE_TO_RELOAD__ === "function") {
+        window.__APP_NOTIFY_SAFE_TO_RELOAD__();
+      }
+    };
+
+    // グローバル自動更新ルール連携フック
+    window.__APP_BEFORE_UPDATE__ = () => {
+      savePrefs();
+      saveStats();
+      writeJson(STORAGE_KEYS.CUSTOM, state.customApps);
+      writeJson(STORAGE_KEYS.OVERRIDES, state.overrides);
+    };
+    window.__APP_CAN_RELOAD__ = () => !state.modalOpen;
+
+    // 初期化（DOMContentLoaded で即座に起動）
+    const init = () => {
+      $("search-input").value = state.prefs.search || "";
+      render();
+      syncAll(false);
+
+      // 検索
+      $("search-input").addEventListener("input", (e) => {
+        state.prefs.search = e.target.value;
+        savePrefs();
+        render();
+      });
+      $("search-clear").addEventListener("click", () => {
+        state.prefs.search = "";
+        $("search-input").value = "";
+        savePrefs();
+        render();
+        $("search-input").focus();
+      });
+
+      // 並べ替え
+      $("sort-select").addEventListener("change", (e) => {
+        state.prefs.sort = e.target.value;
+        savePrefs();
+        render();
+      });
+      document.querySelectorAll(".sort-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.prefs.sort = btn.dataset.sort;
+          savePrefs();
+          render();
+        });
+      });
+
+      // ピン優先
+      $("pin-first-check").addEventListener("change", (e) => {
+        state.prefs.pinFirst = e.target.checked;
+        savePrefs();
+        render();
+      });
+
+      // 表示切替
+      $("view-grid").addEventListener("click", () => { state.prefs.view = "grid"; savePrefs(); render(); });
+      $("view-list").addEventListener("click", () => { state.prefs.view = "list"; savePrefs(); render(); });
+
+      // プラットフォーム絞り込み
+      $("filter-chips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        state.prefs.platform = chip.dataset.platform;
+        savePrefs();
+        render();
+      });
+
+      // アプリカード内操作（イベント委譲）
+      const grid = $("app-grid");
+      const handleLaunch = (e) => {
+        const link = e.target.closest("[data-launch]");
+        if (!link) return;
+        if (e.type === "auxclick" && e.button !== 1) return;
+        recordClick(link.dataset.launch);
+      };
+      grid.addEventListener("click", (e) => {
+        const launch = e.target.closest("[data-launch]");
+        if (launch) {
+          recordClick(launch.dataset.launch);
+          return;
+        }
+        const tag = e.target.closest(".tag[data-tag]");
+        if (tag) {
+          state.prefs.search = tag.dataset.tag;
+          $("search-input").value = tag.dataset.tag;
+          savePrefs();
+          render();
+          return;
+        }
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "pin") togglePin(id);
+        else if (action === "hide") toggleHide(id);
+        else if (action === "copy") {
+          const url = btn.dataset.url || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast("URLをコピーしました")).catch(() => showToast("コピーに失敗しました"));
+          } else {
+            showToast(url);
+          }
+        } else if (action === "edit") {
+          const target = buildMergedApps().find((a) => a.id === id);
+          if (target) openEditModal(target);
+        }
+      });
+      grid.addEventListener("auxclick", handleLaunch);
+
+      // ヘッダー操作
+      $("btn-sync").addEventListener("click", () => syncAll(true));
+      $("btn-add").addEventListener("click", () => openEditModal(null));
+      $("btn-settings").addEventListener("click", openSettingsModal);
+      $("btn-theme").addEventListener("click", () => {
+        const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+        const next = cur === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEYS.THEME, next); } catch (_) {}
+        const tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", next === "light" ? "#f8fafc" : "#0b1120");
+      });
+
+      // フッター操作
+      $("btn-toggle-hidden").addEventListener("click", () => {
+        state.prefs.showHidden = !state.prefs.showHidden;
+        savePrefs();
+        render();
+      });
+      $("btn-check-update").addEventListener("click", () => {
+        if (typeof window.__APP_CHECK_UPDATE__ === "function") window.__APP_CHECK_UPDATE__();
+        syncAll(true);
+      });
+
+      // 追加・編集フォーム
+      $("edit-modal-close").addEventListener("click", closeEditModal);
+      $("edit-cancel").addEventListener("click", closeEditModal);
+      $("edit-modal").addEventListener("click", (e) => { if (e.target === $("edit-modal")) closeEditModal(); });
+
+      $("edit-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = $("edit-id").value.trim();
+        const source = $("edit-source").value.trim();
+        const name = $("edit-name").value.trim();
+        const url = $("edit-url").value.trim();
+        if (!name || !url) return;
+
+        const payload = {
+          name,
+          url,
+          description: $("edit-desc").value.trim(),
+          icon: $("edit-icon").value.trim() || "🚀",
+          platform: $("edit-platform").value || "custom",
+          tags: $("edit-tags").value.split(/[,、]/).map((s) => s.trim()).filter(Boolean),
+          accent: $("edit-accent").value || "#38bdf8"
+        };
+
+        if (!id) {
+          // 新規手動追加
+          const newItem = Object.assign({
+            id: "custom-" + Date.now().toString(36),
+            updatedAt: new Date().toISOString()
+          }, payload);
+          state.customApps.push(newItem);
+          writeJson(STORAGE_KEYS.CUSTOM, state.customApps);
+          showToast(`「${name}」を追加しました`);
+        } else if (source === "custom") {
+          const idx = state.customApps.findIndex((a) => a.id === id);
+          if (idx >= 0) {
+            state.customApps[idx] = Object.assign({}, state.customApps[idx], payload, { updatedAt: new Date().toISOString() });
+            writeJson(STORAGE_KEYS.CUSTOM, state.customApps);
+          }
+          showToast(`「${name}」を更新しました`);
+        } else {
+          // レジストリ / GitHub自動検出アプリのローカル上書き
+          state.overrides[id] = payload;
+          writeJson(STORAGE_KEYS.OVERRIDES, state.overrides);
+          showToast(`「${name}」の表示情報を保存しました`);
+        }
+
+        closeEditModal();
+        render();
+      });
+
+      $("btn-delete-item").addEventListener("click", () => {
+        const id = $("edit-id").value.trim();
+        if (!id || !confirm("この手動追加アプリを削除しますか？")) return;
+        state.customApps = state.customApps.filter((a) => a.id !== id);
+        delete state.stats[id];
+        writeJson(STORAGE_KEYS.CUSTOM, state.customApps);
+        saveStats();
+        closeEditModal();
+        render();
+        showToast("アプリを削除しました");
+      });
+
+      $("btn-reset-item-clicks").addEventListener("click", () => {
+        const id = $("edit-id").value.trim();
+        if (!id || !state.stats[id]) return;
+        state.stats[id].clicks = 0;
+        state.stats[id].lastClickedAt = "";
+        saveStats();
+        closeEditModal();
+        render();
+        showToast("クリック数を0にリセットしました");
+      });
+
+      // 設定モーダル
+      $("settings-modal-close").addEventListener("click", closeSettingsModal);
+      $("settings-close-btn").addEventListener("click", closeSettingsModal);
+      $("settings-modal").addEventListener("click", (e) => { if (e.target === $("settings-modal")) closeSettingsModal(); });
+
+      $("btn-export").addEventListener("click", () => {
+        const data = {
+          exportedAt: new Date().toISOString(),
+          stats: state.stats,
+          customApps: state.customApps,
+          overrides: state.overrides,
+          prefs: state.prefs
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `app-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast("バックアップJSONを書き出しました");
+      });
+
+      $("btn-import").addEventListener("click", () => $("import-file").click());
+      $("import-file").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (data.stats && typeof data.stats === "object") {
+            state.stats = Object.assign({}, state.stats, data.stats);
+            saveStats();
+          }
+          if (Array.isArray(data.customApps)) {
+            const existIds = new Set(state.customApps.map((x) => x.id));
+            data.customApps.forEach((x) => { if (x && x.id && !existIds.has(x.id)) state.customApps.push(x); });
+            writeJson(STORAGE_KEYS.CUSTOM, state.customApps);
+          }
+          if (data.overrides && typeof data.overrides === "object") {
+            state.overrides = Object.assign({}, state.overrides, data.overrides);
+            writeJson(STORAGE_KEYS.OVERRIDES, state.overrides);
+          }
+          render();
+          showToast("バックアップを読み込みました");
+        } catch (_) {
+          showToast("JSONの読み込みに失敗しました");
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      $("btn-reset-all-clicks").addEventListener("click", () => {
+        if (!confirm("すべてのアプリのクリック数と最終利用履歴をリセットしますか？")) return;
+        Object.keys(state.stats).forEach((k) => {
+          state.stats[k].clicks = 0;
+          state.stats[k].lastClickedAt = "";
+        });
+        saveStats();
+        render();
+        showToast("全アプリのクリック数をリセットしました");
+      });
+
+      // キーボードショートカット（/で検索、Escでモーダル閉じる）
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if ($("edit-modal").classList.contains("open")) closeEditModal();
+          if ($("settings-modal").classList.contains("open")) closeSettingsModal();
+          return;
+        }
+        if (e.key === "/" && !state.modalOpen && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+          e.preventDefault();
+          $("search-input").focus();
+        }
+      });
+
+      // 復帰時の自動同期
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") syncAll(false);
+      });
+
+      // Service Worker 登録（updateViaCache: 'none'）
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+      }
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init, { once: true });
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
