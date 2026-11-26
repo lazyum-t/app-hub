@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1120" />
-  <meta name="app-version" content="20261126-203800" />
+  <meta name="app-version" content="20261126-211600" />
   <title>My Web Apps Hub — ウェブアプリ一覧</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
   (() => {
-    const V = "20261126-203800", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
+    const V = "20261126-211600", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
     try {
       const u = new URL(location.href);
       if (u.searchParams.has("_v")) {
@@ -153,10 +153,6 @@
     } catch (_) {}
   })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
       --bg: #0b1120;
@@ -2126,11 +2122,7 @@
       }
     };
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", init, { once: true });
-    } else {
-      init();
-    }
+    init();
   })();
   </script>
 </body>
