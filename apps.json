@@ -1,5 +1,5 @@
 {
-  "version": "20261126-202700",
+  "version": "20261126-203800",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -7,7 +7,8 @@
     "lazyum",
     "karenda",
     "-",
-    "zanndaka"
+    "zanndaka",
+    "Kyoushu"
   ],
   "apps": [
     {
@@ -46,18 +47,6 @@
       "updatedAt": "2026-11-26T10:33:06Z"
     },
     {
-      "id": "kyoushu",
-      "name": "すきま",
-      "url": "https://lazyum-t.github.io/Kyoushu/",
-      "description": "ふたりの空き時間をさがす日程調整・教習日程アプリ",
-      "platform": "github-pages",
-      "repo": "lazyum-t/Kyoushu",
-      "icon": "🕒",
-      "accent": "#f59e0b",
-      "tags": ["日程", "スケジュール"],
-      "updatedAt": "2026-11-26T10:34:57Z"
-    },
-    {
       "id": "test-track",
       "name": "TestTrack",
       "url": "https://lazyum-t.github.io/test-/",
@@ -79,17 +68,6 @@
       "accent": "#f97316",
       "tags": ["共有", "メモ", "Drive"],
       "updatedAt": "2026-11-24T15:38:56Z"
-    },
-    {
-      "id": "anirise",
-      "name": "アニリス (Anirise)",
-      "url": "https://anirise-b4c36.web.app/",
-      "description": "応援したい人・プロジェクトを支援できるWebアプリ",
-      "platform": "firebase",
-      "icon": "✨",
-      "accent": "#ec4899",
-      "tags": ["プロジェクト", "支援"],
-      "updatedAt": "2026-06-01T00:00:00Z"
     }
   ]
 }
