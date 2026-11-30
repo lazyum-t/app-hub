@@ -1,5 +1,5 @@
 {
-  "version": "20261126-203800",
+  "version": "20261130-204200",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -68,6 +68,17 @@
       "accent": "#f97316",
       "tags": ["共有", "メモ", "Drive"],
       "updatedAt": "2026-11-24T15:38:56Z"
+    },
+    {
+      "id": "prompt-vault",
+      "name": "Prompt Vault",
+      "url": "https://script.google.com/macros/s/AKfycbyohKqcMOy0qsdntVUjuAiY2RUMwA5p5xWl8tUgJbonvpZCsPQC5hhdhYEgvlZoqibj/exec",
+      "description": "テキストメイン＆写真・大容量添付対応（1件最大1GB）の自分専用プロンプト記憶・ワンタップコピーアプリ",
+      "platform": "gas",
+      "icon": "💬",
+      "accent": "#2563eb",
+      "tags": ["プロンプト", "AI", "Drive"],
+      "updatedAt": "2026-11-29T08:08:52Z"
     }
   ]
 }

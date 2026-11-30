@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-hub-v20261126-211600';
+const CACHE_NAME = 'app-hub-v20261130-204301';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
