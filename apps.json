@@ -1,5 +1,5 @@
 {
-  "version": "20261205-152000",
+  "version": "20261205-155400",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -103,6 +103,17 @@
       "accent": "#14b8a6",
       "tags": ["乗換", "関西", "ナビ"],
       "updatedAt": "2026-12-04T11:08:56Z"
+    },
+    {
+      "id": "arc-raiders-tier",
+      "name": "ARC Raiders Tier表",
+      "url": "https://arc-raiders-tier.web.app/",
+      "description": "ARC Raidersの武器(PvE/PvP)・武器別アタッチメントTier表を作成し、ログイン不要でみんなの平均Tier表を閲覧・共有できるWebアプリ",
+      "platform": "firebase",
+      "icon": "🎯",
+      "accent": "#38bdf8",
+      "tags": ["ゲーム", "Tier表", "ARC Raiders"],
+      "updatedAt": "2026-12-05T06:54:00Z"
     }
   ]
 }
