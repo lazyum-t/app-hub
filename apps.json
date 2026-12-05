@@ -1,5 +1,5 @@
 {
-  "version": "20261130-204200",
+  "version": "20261205-151500",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -79,6 +79,29 @@
       "accent": "#2563eb",
       "tags": ["プロンプト", "AI", "Drive"],
       "updatedAt": "2026-11-29T08:08:52Z"
+    },
+    {
+      "id": "pdf-studio",
+      "name": "PDF Studio Pro",
+      "url": "https://lazyum-t.github.io/pdf-studio/",
+      "description": "Adobe Acrobat風のブラウザ完結型PDF編集・結合・スタンプ・黒塗り・画像変換・テキスト抽出スタジオ",
+      "platform": "github-pages",
+      "repo": "lazyum-t/pdf-studio",
+      "icon": "📄",
+      "accent": "#ef4444",
+      "tags": ["PDF", "編集", "ツール"],
+      "updatedAt": "2026-11-26T13:32:13Z"
+    },
+    {
+      "id": "kansai-navi",
+      "name": "関西乗換フォトナビ",
+      "url": "https://kansai-navi.web.app/",
+      "description": "関西主要駅の複雑な乗換ルートを写真・動画付きステップ案内で迷わずナビゲートする乗換ガイドアプリ",
+      "platform": "firebase",
+      "icon": "🚃",
+      "accent": "#14b8a6",
+      "tags": ["乗換", "関西", "ナビ"],
+      "updatedAt": "2026-12-04T11:08:56Z"
     }
   ]
 }
