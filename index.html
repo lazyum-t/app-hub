@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1120" />
-  <meta name="app-version" content="20261205-151502" />
+  <meta name="app-version" content="20261205-152006" />
   <title>My Web Apps Hub — ウェブアプリ一覧</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <script>
   (() => {
-    const V = "20261205-151502", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
+    const V = "20261205-152006", SK = "__ag_upd_snap__", TK = "__ag_upd_try__", AK = "__ag_upd_at__";
     try {
       const u = new URL(location.href);
       if (u.searchParams.has("_v")) {
@@ -799,6 +799,30 @@
       background: var(--primary-soft);
       color: var(--primary);
     }
+    .app-url-row.admin-url-row {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    [data-theme="light"] .app-url-row.admin-url-row {
+      background: rgba(245, 158, 11, 0.09);
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+    .admin-url-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    [data-theme="light"] .admin-url-label {
+      color: #b45309;
+    }
 
     .app-tags {
       display: flex;
@@ -873,6 +897,26 @@
     }
     .open-btn:hover { background: var(--primary-strong); }
     .open-btn:active { transform: scale(0.96); }
+    .app-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .open-btn.admin-open-btn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      padding: 5px 10px;
+    }
+    .open-btn.admin-open-btn:hover {
+      background: rgba(245, 158, 11, 0.26);
+    }
+    [data-theme="light"] .open-btn.admin-open-btn {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(217, 119, 6, 0.34);
+    }
 
     /* List View Overrides */
     .app-grid.list-view .app-card {
@@ -1193,6 +1237,10 @@
           <input id="edit-url" class="input" type="url" required placeholder="https://..." />
         </div>
         <div class="field">
+          <label for="edit-admin-url">管理者ページURL（任意）</label>
+          <input id="edit-admin-url" class="input" type="url" placeholder="https://.../admin" />
+        </div>
+        <div class="field">
           <label for="edit-desc">説明</label>
           <textarea id="edit-desc" class="textarea" placeholder="アプリの概要やメモ" maxlength="200"></textarea>
         </div>
@@ -1303,7 +1351,7 @@
         { id: "my-quick-clip", name: "My Quick Clip", url: "https://script.google.com/macros/s/AKfycbwQ47I4t-ShC8qUyuUGWrYd6A42UTZ2Hvp7QZJrrSTLuVxCikL67qgrnYxlWGGAQf86ew/exec", description: "本人Googleアカウント限定のスマホ・PC間メモ／画像／ファイル共有アプリ（最大1GB・50件保持）", platform: "gas", icon: "📎", accent: "#f97316", tags: ["共有", "メモ", "Drive"], updatedAt: "2026-11-24T15:38:56Z" },
         { id: "prompt-vault", name: "Prompt Vault", url: "https://script.google.com/macros/s/AKfycbyohKqcMOy0qsdntVUjuAiY2RUMwA5p5xWl8tUgJbonvpZCsPQC5hhdhYEgvlZoqibj/exec", description: "テキストメイン＆写真・大容量添付対応（1件最大1GB）の自分専用プロンプト記憶・ワンタップコピーアプリ", platform: "gas", icon: "💬", accent: "#2563eb", tags: ["プロンプト", "AI", "Drive"], updatedAt: "2026-11-29T08:08:52Z" },
         { id: "pdf-studio", name: "PDF Studio Pro", url: "https://lazyum-t.github.io/pdf-studio/", description: "Adobe Acrobat風のブラウザ完結型PDF編集・結合・スタンプ・黒塗り・画像変換・テキスト抽出スタジオ", platform: "github-pages", repo: "lazyum-t/pdf-studio", icon: "📄", accent: "#ef4444", tags: ["PDF", "編集", "ツール"], updatedAt: "2026-11-26T13:32:13Z" },
-        { id: "kansai-navi", name: "関西乗換フォトナビ", url: "https://kansai-navi.web.app/", description: "関西主要駅の複雑な乗換ルートを写真・動画付きステップ案内で迷わずナビゲートする乗換ガイドアプリ", platform: "firebase", icon: "🚃", accent: "#14b8a6", tags: ["乗換", "関西", "ナビ"], updatedAt: "2026-12-04T11:08:56Z" }
+        { id: "kansai-navi", name: "関西乗換フォトナビ", url: "https://kansai-navi.web.app/", adminUrl: "https://kansai-navi.web.app/admin", description: "関西主要駅の複雑な乗換ルートを写真・動画付きステップ案内で迷わずナビゲートする乗換ガイドアプリ", platform: "firebase", icon: "🚃", accent: "#14b8a6", tags: ["乗換", "関西", "ナビ"], updatedAt: "2026-12-04T11:08:56Z" }
       ]
     };
 
@@ -1407,6 +1455,7 @@
           id: raw.id,
           name: raw.name || "名称未設定",
           url: raw.url || "",
+          adminUrl: raw.adminUrl || "",
           description: raw.description || "",
           platform: raw.platform || "custom",
           repo: raw.repo || "",
@@ -1634,7 +1683,7 @@
           if (appPf !== pf) return false;
         }
         if (q) {
-          const hay = [a.name, a.description, a.url, a.platform, ...(a.tags || [])].join(" ").toLowerCase();
+          const hay = [a.name, a.description, a.url, a.adminUrl, a.platform, ...(a.tags || [])].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1671,11 +1720,23 @@
       grid.innerHTML = sorted.map((app) => {
         const pm = PLATFORM_META[app.platform] || PLATFORM_META.custom;
         const href = safeHref(app.url);
+        const hasAdmin = Boolean(app.adminUrl && safeHref(app.adminUrl) !== "#");
+        const adminHref = hasAdmin ? safeHref(app.adminUrl) : "";
         const relTime = formatRelativeTime(app.updatedAt);
         const fullTime = formatDateFull(app.updatedAt);
         const lastClickText = app.lastClickedAt ? `最終利用: ${formatRelativeTime(app.lastClickedAt)}` : "";
         const tagsHtml = (app.tags || []).length
           ? `<div class="app-tags">${app.tags.map((t) => `<span class="tag" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join("")}</div>`
+          : "";
+        const adminRowHtml = hasAdmin
+          ? `<div class="app-url-row admin-url-row">
+              <span class="admin-url-label">🔐 管理者</span>
+              <a class="app-url-text" href="${escapeHtml(adminHref)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}" title="管理者ページ: ${escapeHtml(adminHref)}">${escapeHtml(app.adminUrl)}</a>
+              <button class="copy-btn" type="button" data-action="copy" data-url="${escapeHtml(app.adminUrl)}">コピー</button>
+            </div>`
+          : "";
+        const adminBtnHtml = hasAdmin
+          ? `<a class="open-btn admin-open-btn" href="${escapeHtml(adminHref)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}" title="管理者ページを開く">🔐 管理 ↗</a>`
           : "";
 
         return `
@@ -1702,6 +1763,7 @@
               <a class="app-url-text" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}" title="${escapeHtml(href)}">${escapeHtml(app.url)}</a>
               <button class="copy-btn" type="button" data-action="copy" data-url="${escapeHtml(app.url)}">コピー</button>
             </div>
+            ${adminRowHtml}
 
             ${tagsHtml}
 
@@ -1710,7 +1772,10 @@
                 <span class="meta-item" title="最終更新: ${escapeHtml(fullTime || "不明")}">🕒 ${escapeHtml(relTime)}</span>
                 <span class="click-badge${app.clicks === 0 ? " zero" : ""}" title="${escapeHtml(lastClickText || "未クリック")}">👆 ${app.clicks}回</span>
               </div>
-              <a class="open-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}">開く ↗</a>
+              <div class="app-actions">
+                ${adminBtnHtml}
+                <a class="open-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-launch="${escapeHtml(app.id)}">開く ↗</a>
+              </div>
             </div>
           </article>
         `;
@@ -1802,6 +1867,7 @@
       $("edit-source").value = isEdit ? app.source : "custom";
       $("edit-name").value = isEdit ? app.name : "";
       $("edit-url").value = isEdit ? app.url : "";
+      $("edit-admin-url").value = isEdit ? (app.adminUrl || "") : "";
       $("edit-desc").value = isEdit ? app.description : "";
       $("edit-icon").value = isEdit ? (app.icon || "🚀") : "🚀";
       $("edit-platform").value = isEdit ? (app.platform || "custom") : "custom";
@@ -1982,6 +2048,7 @@
         const payload = {
           name,
           url,
+          adminUrl: $("edit-admin-url").value.trim(),
           description: $("edit-desc").value.trim(),
           icon: $("edit-icon").value.trim() || "🚀",
           platform: $("edit-platform").value || "custom",

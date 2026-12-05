@@ -1,5 +1,5 @@
 {
-  "version": "20261205-151500",
+  "version": "20261205-152000",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -96,6 +96,7 @@
       "id": "kansai-navi",
       "name": "関西乗換フォトナビ",
       "url": "https://kansai-navi.web.app/",
+      "adminUrl": "https://kansai-navi.web.app/admin",
       "description": "関西主要駅の複雑な乗換ルートを写真・動画付きステップ案内で迷わずナビゲートする乗換ガイドアプリ",
       "platform": "firebase",
       "icon": "🚃",
