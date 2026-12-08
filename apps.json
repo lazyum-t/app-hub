@@ -1,5 +1,5 @@
 {
-  "version": "20261205-155400",
+  "version": "20261208-205500",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -114,6 +114,18 @@
       "accent": "#38bdf8",
       "tags": ["ゲーム", "Tier表", "ARC Raiders"],
       "updatedAt": "2026-12-05T06:54:00Z"
+    },
+    {
+      "id": "tds-navi-2026",
+      "name": "TDS 12/11攻略＆GPSナビ",
+      "url": "https://lazyum-t.github.io/tds-navi-2026/",
+      "description": "2026年12月11日（金）東京ディズニーシー専用。夜景航空写真GPS射影変換・15分刻み予測待ち時間・DPA60分タイマー・予定ウォレット・朝イチゲート診断対応のオフラインPWA",
+      "platform": "github-pages",
+      "repo": "lazyum-t/tds-navi-2026",
+      "icon": "🌊",
+      "accent": "#f0c96e",
+      "tags": ["ディズニーシー", "GPS", "攻略", "PWA"],
+      "updatedAt": "2026-12-08T11:54:00Z"
     }
   ]
 }
