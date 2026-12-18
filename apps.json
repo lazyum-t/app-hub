@@ -1,5 +1,5 @@
 {
-  "version": "20261208-205500",
+  "version": "20261219-002230",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -15,13 +15,13 @@
       "id": "kakeibo",
       "name": "家計簿",
       "url": "https://lazyum-t.github.io/kakeibo/",
-      "description": "収支管理・支出履歴（過去20件）・定額クレカ払い・残高シミュレーター対応の家計簿アプリ",
+      "description": "収支管理・一部分割＆実質年利手数料自動計算・カード情報管理・支出履歴・定額クレカ払い・残高シミュレーター対応の家計簿アプリ",
       "platform": "github-pages",
       "repo": "lazyum-t/kakeibo",
       "icon": "📒",
       "accent": "#10b981",
       "tags": ["お金", "家計簿", "管理"],
-      "updatedAt": "2026-11-26T10:34:46Z"
+      "updatedAt": "2026-12-18T15:25:40Z"
     },
     {
       "id": "silent-iphone-camera",
@@ -62,12 +62,12 @@
       "id": "my-quick-clip",
       "name": "My Quick Clip",
       "url": "https://script.google.com/macros/s/AKfycbwQ47I4t-ShC8qUyuUGWrYd6A42UTZ2Hvp7QZJrrSTLuVxCikL67qgrnYxlWGGAQf86ew/exec",
-      "description": "本人Googleアカウント限定のスマホ・PC間メモ／画像／ファイル共有アプリ（最大1GB・50件保持）",
+      "description": "本人Googleアカウント限定のスマホ・PC間メモ／画像／ファイル共有アプリ（写真オリジナル無圧縮・軽量圧縮切替・複数一括・最大1GB・50件保持）",
       "platform": "gas",
       "icon": "📎",
       "accent": "#f97316",
       "tags": ["共有", "メモ", "Drive"],
-      "updatedAt": "2026-11-24T15:38:56Z"
+      "updatedAt": "2026-12-08T12:03:00Z"
     },
     {
       "id": "prompt-vault",
