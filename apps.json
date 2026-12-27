@@ -1,5 +1,5 @@
 {
-  "version": "20261226-202700",
+  "version": "20261227-203400",
   "githubUser": "lazyum-t",
   "ignoreRepos": [
     "app-hub",
@@ -15,13 +15,13 @@
       "id": "kakeibo",
       "name": "家計簿",
       "url": "https://lazyum-t.github.io/kakeibo/",
-      "description": "収支管理・カード請求内訳からのまとめて分割払い＆一部分割（定額/毎月個別入力）・カード情報管理・支出履歴・定額クレカ払い・残高シミュレーター対応の家計簿アプリ",
+      "description": "収支管理・これからのカード支払いCSV出力・請求内訳からのまとめて分割払い＆一部分割（定額/毎月個別入力）・カード情報管理・支出履歴・定額クレカ払い・残高シミュレーター対応の家計簿アプリ",
       "platform": "github-pages",
       "repo": "lazyum-t/kakeibo",
       "icon": "📒",
       "accent": "#10b981",
       "tags": ["お金", "家計簿", "管理"],
-      "updatedAt": "2026-12-26T11:27:00Z"
+      "updatedAt": "2026-12-27T11:34:00Z"
     },
     {
       "id": "silent-iphone-camera",
